@@ -5,18 +5,20 @@ description: Download social videos and compress local videos to practical Whats
 
 # Social Video Media
 
+Run examples from the directory containing this SKILL.md. The default link is `~/.agents/skills/social-video-downloader`.
+
 Use this skill for two video operations: download a video from a supported social URL, or compress a local video for WhatsApp/file sharing.
 
 When the user gives a local video path and asks to compress it to a target size, use the bundled WhatsApp compression helper:
 
 ```bash
-bash "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/compress_for_whatsapp.sh" "<input>" "<output>" "<target-mib>"
+bash "scripts/compress_for_whatsapp.sh" "<input>" "<output>" "<target-mib>"
 ```
 
 Prefer the bundled script so the behavior stays consistent:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<url>"
+python3 "scripts/download_social_video.py" "<url>"
 ```
 
 ## Route Selection
@@ -106,79 +108,79 @@ The local compression helper does not install dependencies automatically. Check 
 Basic download:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<url>"
+python3 "scripts/download_social_video.py" "<url>"
 ```
 
 Multiple URLs:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<url-1>" "<url-2>"
+python3 "scripts/download_social_video.py" "<url-1>" "<url-2>"
 ```
 
 Extract and download all supported URLs from a pasted text block:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "请下载这些链接： https://... 还有 https://..."
+python3 "scripts/download_social_video.py" "请下载这些链接： https://... 还有 https://..."
 ```
 
 Read URLs from a text file:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "下载这个文件里的链接" --text-file /path/to/links.txt
+python3 "scripts/download_social_video.py" "下载这个文件里的链接" --text-file /path/to/links.txt
 ```
 
 Preview what a batch would do without downloading:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "请下载这些链接： https://... 还有 https://..." --dry-run
+python3 "scripts/download_social_video.py" "请下载这些链接： https://... 还有 https://..." --dry-run
 ```
 
 Tune parallel download count when the user explicitly wants it:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<url-1>" "<url-2>" "<url-3>" --concurrency 4
+python3 "scripts/download_social_video.py" "<url-1>" "<url-2>" "<url-3>" --concurrency 4
 ```
 
 Review recent KPI trends without downloading anything:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" --kpi-report
+python3 "scripts/download_social_video.py" --kpi-report
 ```
 
 Use cookies from Chrome for sites that need login state:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<url>" --cookies-from-browser chrome
+python3 "scripts/download_social_video.py" "<url>" --cookies-from-browser chrome
 ```
 
 Download any TikTok page using the preferred resolver-first route (no extra flag needed):
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<tiktok-url>"
+python3 "scripts/download_social_video.py" "<tiktok-url>"
 ```
 
 Use ordinary TikTok extraction only when the user explicitly declines third-party submission or requests this route:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<tiktok-url>" --no-tiktok-resolver
+python3 "scripts/download_social_video.py" "<tiktok-url>" --no-tiktok-resolver
 ```
 
 Choose a different folder only when the user asks:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<url>" --output-dir /custom/path
+python3 "scripts/download_social_video.py" "<url>" --output-dir /custom/path
 ```
 
 Disable the compatibility transcode only when the user explicitly wants the raw downloaded file:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/download_social_video.py" "<url>" --no-ppt-compatible
+python3 "scripts/download_social_video.py" "<url>" --no-ppt-compatible
 ```
 
 Compress a local video for WhatsApp:
 
 ```bash
-bash "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/compress_for_whatsapp.sh" \
+bash "scripts/compress_for_whatsapp.sh" \
   "/path/to/input.mp4" \
   "/path/to/output [whatsapp].mp4" \
   64
@@ -187,7 +189,7 @@ bash "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/compres
 Use `--force` only when replacing an existing output is intentional:
 
 ```bash
-bash "${CODEX_HOME:-$HOME/.codex}/skills/social-video-downloader/scripts/compress_for_whatsapp.sh" \
+bash "scripts/compress_for_whatsapp.sh" \
   "/path/to/input.mp4" \
   "/path/to/output.mp4" \
   64 0.90 slow \

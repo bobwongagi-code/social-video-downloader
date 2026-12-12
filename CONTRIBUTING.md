@@ -38,7 +38,7 @@ python3 scripts/sync_skill_runtime.py --check --target-root "$runtime_root"
 git diff --check
 ```
 
-The installed skill is a runtime copy, not a second source tree. After changing `SKILL.md`, `agents/openai.yaml`, or files under `scripts/`, refresh the local installation with `python3 scripts/sync_skill_runtime.py --install` and verify it with `python3 scripts/sync_skill_runtime.py --check`. The CI job performs the same install-and-check flow in a temporary Codex home.
+Default installs link `~/.agents/skills/social-video-downloader` to this checkout. Run `python3 scripts/sync_skill_runtime.py --install` for first setup or to refresh a copy. Use `--target-root` for isolated CI copies. Never edit the installed runtime directly.
 
 For manual stability checks against real long-running platform samples, see:
 

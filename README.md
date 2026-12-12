@@ -129,7 +129,10 @@ python3 scripts/sync_skill_runtime.py --check
 python3 scripts/sync_skill_runtime.py --install
 ```
 
-The default target is `${CODEX_HOME:-$HOME/.codex}`. Use `--target-root` to check a temporary or CI installation.
+A fresh default install links the checkout at `~/.agents/skills/social-video-downloader`.
+Keep the checkout in place. Existing `~/.codex` copies, custom `CODEX_HOME` directories and explicit `--target-root`
+installations retain copy mode. If both default locations exist, inspect them before selecting one.
+Run `--check` after any source change. A matching link needs no refresh.
 
 Download a TikTok page through the preferred HTTP resolver route (including Shop/promoted videos):
 

@@ -20,10 +20,6 @@ def source_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def default_target_root() -> Path:
-    return Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).expanduser().resolve()
-
-
 def runtime_files(root: Path) -> tuple[Path, ...]:
     files = [root / relative for relative in ROOT_RUNTIME_FILES]
     for directory in RUNTIME_DIRECTORIES:
@@ -76,6 +72,47 @@ def install(root: Path, target: Path) -> int:
     return count
 
 
+def select_target(explicit: Path | None) -> tuple[Path, bool]:
+    """Return the installation and whether it must be a source link."""
+    if explicit is not None:
+        return target_directory(explicit.expanduser().resolve()), False
+    home = Path.home()
+    configured = os.environ.get("CODEX_HOME")
+    codex = Path(configured).expanduser() if configured else home / ".codex"
+    if codex.resolve() != (home / ".codex").resolve():
+        return target_directory(codex.resolve()), False
+    linked = target_directory(home / ".agents")
+    legacy = target_directory(codex)
+    if os.path.lexists(legacy):
+        if os.path.lexists(linked):
+            raise ValueError("Two installations found. Inspect both or select --target-root explicitly.")
+        return legacy, False
+    return linked, True
+
+
+def sync(root: Path, target: Path, link: bool, write: bool) -> None:
+    if target.is_symlink():
+        if target.resolve(strict=True) != root:
+            raise ValueError(f"Unexpected skill link: {target}")
+        return
+    if link:
+        if target.exists():
+            raise ValueError(f"Expected a source link. Review existing directory: {target}")
+        if write:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.symlink_to(root, target_is_directory=True)
+        return
+    if target.resolve() == root:
+        raise ValueError("Refusing to copy the runtime onto its own source.")
+    if write:
+        for file in runtime_files(root):
+            destination = target / file.relative_to(root)
+            if destination.is_symlink() or destination.parent.is_symlink():
+                raise ValueError(f"Refusing to overwrite a linked runtime path: {destination}")
+        count = install(root, target)
+        print(f"Installed {count} runtime files into {target}")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Check or refresh the installed Codex skill runtime from this repository."
@@ -86,7 +123,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--target-root",
         type=Path,
-        help="Codex home directory. Defaults to CODEX_HOME or ~/.codex.",
+        help="Explicit installation root for a runtime copy. Default installs link from ~/.agents/skills.",
     )
     return parser.parse_args()
 
@@ -94,13 +131,13 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     root = source_root()
-    target = target_directory((args.target_root or default_target_root()).expanduser().resolve())
-
-    if args.install:
-        count = install(root, target)
-        print(f"Installed {count} runtime files into {target}")
-
-    differences = mismatches(root, target)
+    try:
+        target, link = select_target(args.target_root)
+        sync(root, target, link, args.install)
+        differences = mismatches(root, target)
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(f"Runtime error: {exc}", file=sys.stderr)
+        return 1
     if differences:
         for difference in differences:
             print(difference, file=sys.stderr)
